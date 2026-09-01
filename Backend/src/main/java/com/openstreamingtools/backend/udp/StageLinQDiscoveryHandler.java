@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.net.*;
 
-import static com.openstreamingtools.backend.config.OSTConfiguration.STAGELINQ_BORADCAST_IP;
+import static com.openstreamingtools.backend.config.OSTConfiguration.BROADCAST_IP;
 import static com.openstreamingtools.backend.config.OSTConfiguration.STAGELINQ_BROADCAST_PORT;
 import static com.openstreamingtools.backend.utils.Utils.objectMapper;
 
@@ -118,14 +118,14 @@ public class StageLinQDiscoveryHandler {
 
         ServerDiscoveryMessage broadcastMessage = new ServerDiscoveryMessage();
         DatagramPacket packet = new DatagramPacket(broadcastMessage.getMessageAsBytes(), broadcastMessage.getMessageAsBytes().length);
-        packet.setSocketAddress(new InetSocketAddress(STAGELINQ_BORADCAST_IP, STAGELINQ_BROADCAST_PORT));
-        log.info("Broadcasting server discovery response to {}:{} for deviceId={}", STAGELINQ_BORADCAST_IP, STAGELINQ_BROADCAST_PORT, unit.getDeviceID());
+        packet.setSocketAddress(new InetSocketAddress(BROADCAST_IP, STAGELINQ_BROADCAST_PORT));
+        log.info("Broadcasting server discovery response to {}:{} for deviceId={}", BROADCAST_IP, STAGELINQ_BROADCAST_PORT, unit.getDeviceID());
         try {
             broadcastSocket.setBroadcast(true);
             broadcastSocket.send(packet);
             log.info("Server discovery broadcast succeeded for deviceId={}.", unit.getDeviceID());
         } catch (IOException e) {
-            log.error("Failed to broadcast server discovery response to {}:{} for deviceId={}", STAGELINQ_BORADCAST_IP, STAGELINQ_BROADCAST_PORT, unit.getDeviceID(), e);
+            log.error("Failed to broadcast server discovery response to {}:{} for deviceId={}", BROADCAST_IP, STAGELINQ_BROADCAST_PORT, unit.getDeviceID(), e);
         }
     }
 

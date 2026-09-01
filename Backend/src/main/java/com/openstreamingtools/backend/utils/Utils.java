@@ -80,6 +80,19 @@ public class Utils {
        return bytes;
     }
 
+    public static byte[] convertLongToByteArray(long l){
+        byte[] bytes = new byte[8];
+        bytes[0] = (byte)((l >> 56)& 0xFF);
+        bytes[1] = (byte)((l >> 48)& 0xFF);
+        bytes[2] = (byte)((l >> 40)& 0xFF);
+        bytes[3] = (byte)((l >> 32)& 0xFF);
+        bytes[4] = (byte)((l >> 24)& 0xFF);
+        bytes[5] = (byte)((l >> 16)& 0xFF);
+        bytes[6] = (byte)((l >> 8)& 0xFF);
+        bytes[7] = (byte)(l & 0xFF);
+        return bytes;
+    }
+
     /**
      * Converts a short integer to a 2-byte array in big-endian (network) byte order.
      *
@@ -239,4 +252,5 @@ public class Utils {
         return currentSongData;
 
     }
+
 }
