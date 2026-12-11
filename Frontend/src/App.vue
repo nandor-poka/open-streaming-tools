@@ -109,13 +109,11 @@ provide('ostWebSocketClient', ostClient)
 
 // Twitch event handlers
 function handleSessionWelcome(message: TwitchSessionWelcome) {
-  console.log('Session welcome:', message)
   settingsStore.twitchResponse = 'Session established: ' + message.sessionId
 }
 
 function handleChatMessage(message: TwitchChatMessage) {
   try {
-    console.log('Chat message received:', message)
     const event = message.event
     if (!event) return
 
@@ -136,9 +134,6 @@ function handleChatMessage(message: TwitchChatMessage) {
       fragments = [{ type: 'text', content: messageText }]
     }
 
-    // Log chat activity
-    console.debug(`[${chatterName}]: ${fragments.map(f => f.content).join('')}`)
-
     // Add to ChatStore for dashboard display
     chatStore.addMessage(chatterName, fragments, chatterColor)
   } catch (error) {
@@ -148,7 +143,6 @@ function handleChatMessage(message: TwitchChatMessage) {
 
 function handleChatCommand(message: TwitchChatCommand) {
   try {
-    console.log('Chat command received:', message.command, message)
 
     switch (message.command) {
       case 'recommend':
@@ -167,7 +161,6 @@ function handleChatCommand(message: TwitchChatCommand) {
 
 function handleRecommendCommand(event: any) {
   try {
-    console.log('Processing !recommend command')
     // Get recommendation in current key
     axios.get('api/getInKeyRecommendation/' + trackStore.currentKey, {
       headers: {
@@ -183,7 +176,6 @@ function handleRecommendCommand(event: any) {
 
 function handleShoutoutCommand(event: any) {
   try {
-    console.log('Shoutout command processed on backend')
     // Shoutout is handled entirely on backend via TwitchUtils.sendToChat()
     // Frontend just logs or displays confirmation if needed
   } catch (error) {
@@ -193,7 +185,6 @@ function handleShoutoutCommand(event: any) {
 
 function handlePointsRedemption(message: TwitchChannelPointsRedemption) {
   try {
-    console.log('Points redemption:', message)
     // Handle custom reward redemptions here
   } catch (error) {
     console.error('Error handling points redemption:', error)
@@ -201,7 +192,6 @@ function handlePointsRedemption(message: TwitchChannelPointsRedemption) {
 }
 
 function handleStatusUpdate(message: TwitchConnectionStatus) {
-  console.log('Twitch connection status:', message.status)
   settingsStore.twitchResponse = 'Connection status: ' + message.status
 }
 
@@ -212,7 +202,6 @@ function handleError(message: TwitchError) {
 
 function handleSubscriptionStatus(message: any) {
   try {
-    console.log('Subscription status update:', message)
     const subscriptionType = message.subscriptionType
     const status = message.status
 
@@ -242,7 +231,6 @@ function handleSubscriptionStatus(message: any) {
 
 function handleFollowerEvent(message: any) {
   try {
-    console.log('Follower event:', message)
     const event = message.event
     if (!event) return
 
@@ -251,7 +239,6 @@ function handleFollowerEvent(message: any) {
     const followedAt = new Date(event.followed_at || Date.now())
 
     followerStore.addFollower(username, displayName, followedAt)
-    console.log(`New follower: ${displayName} (${username})`)
   } catch (error) {
     console.error('Error handling follower event:', error)
   }

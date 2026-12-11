@@ -18,6 +18,7 @@ import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
 import java.util.Vector;
+import java.util.Objects;
 
 @Component
 @MessageEndpoint
@@ -32,14 +33,12 @@ public class StateMapMessageHandler {
                 if (sa.hasService(ServiceType.STATEMAP)) {
                     Vector<Byte> buffer = new Vector<>();
                     for (State state : PlayerState.values()) {
-                        log.debug("Subscribing to state {}", state);
                         for (byte b : new StateMapSubscribeMessage(state).getBytes()) {
                             buffer.add(b);
                         }
 
                     }
                     for (State state : MixerState.values()) {
-                        log.debug("Subscribing to state {}", state);
                         for (byte b : new StateMapSubscribeMessage(state).getBytes()) {
                             buffer.add(b);
                         }
@@ -63,9 +62,8 @@ public class StateMapMessageHandler {
                         return new byte[0];
                     }
                     checkStateData(stateData);
-                    }
+                }
             }
-            log.debug("Received state map message {}.", stateMapMessage);
         }
 
         return new byte[0];
@@ -82,7 +80,7 @@ public class StateMapMessageHandler {
                 //jsonString: {"string":"Ekko & Sidetrack","type":8}
                 String[] artistNamePrep = stateData.getJsonString().split(":")[1].split(",")[0].split("\"");
                 if (artistNamePrep.length>0){
-                    StateMapService.deckStates.get(stateData.getDeckNum()).put(SimpleState.ARTIST_NAME, artistNamePrep[1]);
+                    updateStateIfChanged(stateData.getDeckNum(), SimpleState.ARTIST_NAME, artistNamePrep[1]);
                 }
             }
             if (state.equals(PlayerState.EngineDeck1TrackCurrentKeyIndex)
@@ -93,13 +91,9 @@ public class StateMapMessageHandler {
                 int key = -1;
                 if (keyIndex != null){
                     key = Integer.parseInt(keyIndex);
-                    log.debug("Deck {}, current key: {}", stateData.getDeckNum(), key);
                 }
-                if (key > -1){
-                    StateMapService.deckStates.get(stateData.getDeckNum()).put(SimpleState.KEY, StateMapService.keyIndexToKeyMapping.get(key));
-                }else {
-                    StateMapService.deckStates.get(stateData.getDeckNum()).put(SimpleState.KEY, key);
-                }
+                Object mappedKey = key > -1 ? StateMapService.keyIndexToKeyMapping.get(key) : key;
+                updateStateIfChanged(stateData.getDeckNum(), SimpleState.KEY, mappedKey);
             }
             //SateMap name /Engine/Deck2/Track/SongName, type 0, jsonString: {"string":"Synchronise","type":8}
             if (state.equals(PlayerState.EngineDeck1TrackSongName)
@@ -109,6 +103,7 @@ public class StateMapMessageHandler {
                 //jsonString: {"string":"Synchronise","type":8}
                 String[] songNamePrep = stateData.getJsonString().split(":")[1].split(",")[0].split("\"");
                 if (songNamePrep.length>0){
+                    updateStateIfChanged(stateData.getDeckNum(), SimpleState.SONG_NAME, songNamePrep[1]);
                     StateMapService.updateDeckState(stateData.getDeckNum(), SimpleState.SONG_NAME, songNamePrep[1]);
                 }
             }
@@ -119,12 +114,20 @@ public class StateMapMessageHandler {
                 //ExternalMixerVolume N{"type":0,"value":0.012926282361149788}
                 int volume = Math.round(Float.parseFloat(
                         stateData.getJsonString().split("\"value\":")[1].split("}")[0])*100);
-                log.debug("Deck {}, volume {}", stateData.getDeckNum(), volume);
+                updateStateIfChanged(stateData.getDeckNum(), SimpleState.VOLUME, volume);
                 MessageSender.sendMessage(new ChannelVolumeData(stateData.getDeckNum(), volume));
                 StateMapService.updateDeckState(stateData.getDeckNum(), SimpleState.VOLUME, volume);
             }
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error("Failed to process state map update for deck {}", stateData.getDeckNum(), e);
+        }
+    }
+
+    private void updateStateIfChanged(int deck, SimpleState state, Object value) {
+        Object previous = StateMapService.deckStates.get(deck).get(state);
+        if (!Objects.equals(previous, value)) {
+            log.debug("Deck {} {} changed from {} to {}", deck, state, previous, value);
+            StateMapService.deckStates.get(deck).put(state, value);
         }
     }
 }

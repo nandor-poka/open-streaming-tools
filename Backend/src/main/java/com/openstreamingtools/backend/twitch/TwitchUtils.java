@@ -82,12 +82,6 @@ public class TwitchUtils {
                 break;
         }
 
-        // Log detailed request information
-        log.debug("🔗 POST {} - Getting auth token for {}", TWITCH_API_GET_TOKEN_URL, userType);
-        log.debug("📋 Request params: client_id={}, grant_type=authorization_code, redirect_uri={}",
-                 OSTConfiguration.getTWITCH_CLIEND_ID(),
-                 userType == TwitchUserType.BOT ? "http://localhost:8080/api/twitchBot" : "http://localhost:8080/api/twitchBroadcaster");
-
         OauthToken response = Utils.restClient.post()
                 .uri(TWITCH_API_GET_TOKEN_URL)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
@@ -101,11 +95,6 @@ public class TwitchUtils {
                 .body(OauthToken.class);
 
         log.info("✅ POST {} successful - Auth token retrieved for {}", TWITCH_API_GET_TOKEN_URL, userType);
-        log.debug("📄 Response: access_token length={}, token_type={}, expires_in={}",
-                 response.getAccess_token() != null ? response.getAccess_token().length() : 0,
-                 response.getToken_type(),
-                 response.getExpires_in());
-        log.debug(response.toString());
         switch (userType){
             case BOT:
                 OSTConfiguration.settings.setTwitchBotToken(response);
@@ -249,7 +238,6 @@ public class TwitchUtils {
      *         or an error message if required tokens/users are not configured
      */
     public static String subscribeToTwitch(String sessionId) {
-        String response = null;
         if (OSTConfiguration.settings.getTwitchBroadcasterToken() == null){
             log.debug("Twitch broadcaster token is empty. Login first.");
             return "Twitch broadcaster token is empty. Login first.";
@@ -263,7 +251,6 @@ public class TwitchUtils {
 
         // Subscribe to chat messages for bot's channel
         if (OSTConfiguration.settings.getBotUser() != null) {
-            log.debug("📝 Subscribing to chat messages for bot channel: {}", OSTConfiguration.settings.getBotUser().getLogin());
             TwitchSubscribeMessage chatSubscribeMessage = new TwitchSubscribeMessage();
             chatSubscribeMessage.setType("channel.chat.message");
             chatSubscribeMessage.setTransport(transport);
@@ -272,21 +259,8 @@ public class TwitchUtils {
             chatSubscribeMessage.setCondition(chatCondition);
 
             String chatToken = OSTConfiguration.settings.getTwitchBotToken().getAccess_token();
-            log.debug("🔑 Using bot token for chat subscription (length: {})", chatToken.length());
 
-            // Log detailed payload for chat subscription
-            try {
-                String chatPayloadJson = Utils.objectMapper.writeValueAsString(chatSubscribeMessage);
-                log.info("📤 CHAT SUBSCRIPTION PAYLOAD - Length: {} bytes", chatPayloadJson.length());
-                log.debug("📄 Chat subscription payload: {}", chatPayloadJson);
-                log.debug("   └─ Type: {}", chatSubscribeMessage.getType());
-                log.debug("   └─ Transport: Session ID {}", transport.getSession_id());
-                log.debug("   └─ Condition: Broadcaster ID {}", chatCondition.getBroadcaster_user_id());
-            } catch (JsonProcessingException e) {
-                log.warn("⚠️ Could not serialize chat subscription payload for logging: {}", e.getMessage());
-            }
-
-            response = Utils.restClient.post()
+            Utils.restClient.post()
                 .uri(TWITCH_SUBSCRIBE)
                 .header("Authorization","Bearer " + chatToken)
                 .header("Client-Id", OSTConfiguration.getTWITCH_CLIEND_ID())
@@ -297,23 +271,18 @@ public class TwitchUtils {
                     log.error("❌ Failed to subscribe to chat messages: HTTP {} - {}", resp.getStatusCode(), resp.getStatusText());
                 })
                 .body(String.class);
-            log.info("✅ Chat message subscription response: {}", response);
         } else {
             log.warn("⚠️ Bot user not configured, skipping chat message subscription");
         }
 
         // Subscribe to channel points for broadcaster's channel
         if (OSTConfiguration.settings.getTwitchUser() != null) {
-            log.debug("🎯 Subscribing to channel points for broadcaster channel: {}", OSTConfiguration.settings.getTwitchUser().getLogin());
-
             String[] channelSubscriptions = {
                 "channel.channel_points_custom_reward_redemption.add",
                 "channel.channel_points_automatic_reward_redemption.add",
                 "channel.follow"
             };
-
             String broadcasterToken = OSTConfiguration.settings.getTwitchBroadcasterToken().getAccess_token();
-            log.debug("🔑 Using broadcaster token for channel subscriptions (length: {})", broadcasterToken.length());
             TwitchSubscribtionCondition channelCondition = new TwitchChatMessageSubscribeCondition(
                     OSTConfiguration.settings.getBotUser().getId());
             for(String subType : channelSubscriptions){
@@ -322,22 +291,7 @@ public class TwitchUtils {
                 subscribeMessage.setTransport(transport);
                 subscribeMessage.setCondition(channelCondition);
 
-                // Channel points subscriptions use broadcaster's channel by default (no condition needed)
-
-                // Log detailed payload for channel points subscription
-                try {
-                    String channelPayloadJson = Utils.objectMapper.writeValueAsString(subscribeMessage);
-                    log.info("📤 {} SUBSCRIPTION PAYLOAD - Length: {} bytes", subType.toUpperCase(), channelPayloadJson.length());
-                    log.debug("📄 {} subscription payload: {}", subType, channelPayloadJson);
-                    log.debug("   └─ Type: {}", subscribeMessage.getType());
-                    log.debug("   └─ Transport: Session ID {}", transport.getSession_id());
-                    log.debug("   └─ Condition: None (broadcaster channel default)");
-                } catch (JsonProcessingException e) {
-                    log.warn("⚠️ Could not serialize {} subscription payload for logging: {}", subType, e.getMessage());
-                }
-
-                log.debug("📡 Creating subscription for: {}", subType);
-                response = Utils.restClient.post()
+                Utils.restClient.post()
                     .uri(TWITCH_SUBSCRIBE)
                     .header("Authorization","Bearer " + broadcasterToken)
                     .header("Client-Id", OSTConfiguration.getTWITCH_CLIEND_ID())
@@ -348,7 +302,6 @@ public class TwitchUtils {
                         log.error("❌ Failed to subscribe to {}: HTTP {} - {}", subType, resp.getStatusCode(), resp.getStatusText());
                     })
                     .body(String.class);
-                log.info("✅ {} subscription response: {}", subType, response);
             }
         } else {
             log.warn("⚠️ Broadcaster user not configured, skipping channel subscriptions");
@@ -363,6 +316,8 @@ public class TwitchUtils {
             OSTConfiguration.settings.getBotUser().getLogin() : "unknown";
         String broadcasterChannel = OSTConfiguration.settings.getTwitchUser() != null ?
             OSTConfiguration.settings.getTwitchUser().getLogin() : "unknown";
+        log.info("Twitch EventSub subscriptions configured for bot={} and broadcaster={}",
+                botChannel, broadcasterChannel);
 
         return "Subscribed - Chat: " + botChannel + ", Channel Points: " + broadcasterChannel;
     }
@@ -410,24 +365,10 @@ public class TwitchUtils {
         ChatMessage chatMessage = new ChatMessage(OSTConfiguration.settings.getTwitchUser().getId()
                 , senderId,message);
 
-        // Log detailed payload for chat message
-        try {
-            String chatMessageJson = Utils.objectMapper.writeValueAsString(chatMessage);
-            log.debug("💬 CHAT MESSAGE PAYLOAD - Length: {} bytes", chatMessageJson.length());
-            log.debug("📄 Chat message payload: {}", chatMessageJson);
-            log.debug("   └─ Broadcaster ID: {}", chatMessage.getBroadcaster_id());
-            log.debug("   └─ Sender ID: {}", chatMessage.getSender_id());
-            log.debug("   └─ Message: {}", chatMessage.getMessage());
-        } catch (JsonProcessingException e) {
-            log.warn("⚠️ Could not serialize chat message payload for logging: {}", e.getMessage());
-        }
-
-        log.debug("Sending to Twitch chat: "+message);
-        String respoonse = null;
         try {
             String token = userType == UserType.BROADCASTER ? OSTConfiguration.settings.getTwitchBroadcasterToken().getAccess_token() :
                     OSTConfiguration.settings.getTwitchBotToken().getAccess_token();
-            respoonse = Utils.restClient.post()
+            Utils.restClient.post()
                     .uri(TWITCH_CHAT_MESSAGE)
                     .contentType(MediaType.APPLICATION_JSON)
 
@@ -441,14 +382,10 @@ public class TwitchUtils {
                                 log.error(resp.getStatusText());
                             })
                     .body(String.class);
-
-            // Log detailed response information
-            log.debug("✅ Message sent to chat - Response: {}", respoonse);
-            log.debug("📄 Response details: {}", respoonse);
+            log.debug("Sent Twitch chat message using {}", userType);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
-        log.debug(respoonse);
     }
 
     /**

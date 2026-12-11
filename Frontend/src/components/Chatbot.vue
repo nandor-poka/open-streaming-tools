@@ -17,11 +17,10 @@ if(getRecButton.value){
       },
     })
     .then(function (response) {
-      console.log(response.data)
     })
     .catch(function (error) {
       // handle error
-      console.log(error)
+      console.error(error)
     })
   }
 }})

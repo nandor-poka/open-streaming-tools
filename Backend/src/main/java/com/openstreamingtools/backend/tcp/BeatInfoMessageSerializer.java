@@ -4,6 +4,7 @@ import com.openstreamingtools.backend.messages.stagelinqmessages.BeatData;
 import com.openstreamingtools.backend.messages.stagelinqmessages.BeatInfoMessage;
 
 import com.openstreamingtools.backend.utils.Utils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.serializer.Deserializer;
 import org.springframework.core.serializer.Serializer;
 
@@ -12,7 +13,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-public class BeatInfoMessageSerializer  implements Serializer<byte[]>, Deserializer<BeatInfoMessage> {
+@Slf4j
+public class BeatInfoMessageSerializer implements Serializer<byte[]>, Deserializer<BeatInfoMessage> {
     @Override
     public BeatInfoMessage deserialize(InputStream inputStream) throws IOException {
         // BeatInfo messages are at least 72 bytes
@@ -39,7 +41,7 @@ public class BeatInfoMessageSerializer  implements Serializer<byte[]>, Deseriali
             }
             return new BeatInfoMessage(id, clock, deckCount, decks);
          } catch (Exception e){
-            e.printStackTrace();
+            log.error("Failed to deserialize BeatInfo message", e);
         }
         return new BeatInfoMessage();
     }

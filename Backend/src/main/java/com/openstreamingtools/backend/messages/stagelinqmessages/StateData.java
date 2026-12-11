@@ -59,7 +59,7 @@ public class StateData {
             if (state == null){
                 state = MixerState.getByName(stateDataName);
             }
-            if (state.getStateName().contains("/Engine/Deck")){
+            if (state.getStateName().contains("/Engine/Deck") && !state.getStateName().equals(PlayerState.EngineDeckCount.getStateName())){
                 decknum = Integer.parseInt(
                         state.getStateName().split("/Engine/Deck")[1].split("/")[0]);
 

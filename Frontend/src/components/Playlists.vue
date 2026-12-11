@@ -22,7 +22,7 @@ function loadPlaylists(){
       playlistStore.playlists = response.data
     })
     .catch(function (error) {
-      console.log(error)
+      console.error(error)
     })
 }
 
@@ -37,7 +37,7 @@ function onPlaylistChange(e: Event){
       trackStore.tracks = tracks.map((t:any)=> ({...t, expanded:false}))
     })
     .catch(function (error) {
-      console.log(error)
+      console.error(error)
     })
 }
 
@@ -56,7 +56,7 @@ function toggleExpand(id: number | string){
             track.metadata = response.data
           })
           .catch(function(err){
-            console.log('metadata fetch error', err)
+            console.error('Metadata fetch error', err)
           })
       }
     }

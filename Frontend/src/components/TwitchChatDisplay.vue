@@ -38,12 +38,10 @@ async function sendMessage() {
   sendError.value = ''
 
   try {
-    console.log('📤 Sending message to backend API: /api/chat/send')
     const response = await axios.post('/api/chat/send', {
       message: messageInput.value,
     })
 
-    console.log('✅ Message sent successfully:', response.data)
     messageInput.value = ''
   } catch (error: any) {
     console.error('❌ Error sending chat message:', error)

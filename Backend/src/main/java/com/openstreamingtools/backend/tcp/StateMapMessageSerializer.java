@@ -73,7 +73,6 @@ public class StateMapMessageSerializer  implements Serializer<byte[]>, Deseriali
                 }
             }
 
-            log.debug("Deserializing state map message with header: {}", Utils.convertBytesToInt(header));
             Vector<StateData> states = new Vector<>();
             int stateMapMessagelength = Utils.convertBytesToInt(header);
             byte[] messageBytes = bis.readNBytes(stateMapMessagelength);
@@ -95,12 +94,11 @@ public class StateMapMessageSerializer  implements Serializer<byte[]>, Deseriali
 
             StateMapMessage<StateData[]> stateMapMessage = new StateMapMessage<>();
             stateMapMessage.setData(states.toArray(new StateData[0]));
-            log.warn("Deserialized message: {}", stateMapMessage);
+            log.debug("Deserialized {} state-map entries", states.size());
             return stateMapMessage;
         } catch (Exception e) {
-            log.error(e.toString());
+            log.error("Failed to deserialize state map message", e);
         }
-        log.warn("Could not deserialize message. Returning empty state map message.");
         return new StateMapMessage<>();
     }
 

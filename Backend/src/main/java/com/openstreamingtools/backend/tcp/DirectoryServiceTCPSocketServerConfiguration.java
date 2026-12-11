@@ -4,7 +4,6 @@ package com.openstreamingtools.backend.tcp;
 import com.openstreamingtools.backend.config.OSTConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.integration.annotation.IntegrationComponentScan;
 import org.springframework.integration.annotation.MessagingGateway;
 import org.springframework.integration.channel.DirectChannel;
 import org.springframework.integration.config.EnableIntegration;
@@ -20,7 +19,6 @@ import org.springframework.messaging.handler.annotation.Header;
 
 @Configuration
 @EnableIntegration
-@IntegrationComponentScan
 public class DirectoryServiceTCPSocketServerConfiguration {
 
 
