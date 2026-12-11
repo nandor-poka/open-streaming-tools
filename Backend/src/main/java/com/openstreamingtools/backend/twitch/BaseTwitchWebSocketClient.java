@@ -69,7 +69,7 @@ public abstract class BaseTwitchWebSocketClient extends WebSocketAdapter {
      */
     public synchronized void connect() {
         if (!shouldConnect()) {
-            log.info("ℹ️ {} client not connecting - token not available or invalid", clientType);
+            log.debug("{} client not connecting - token not available or invalid", clientType);
             return;
         }
 
@@ -189,7 +189,7 @@ public abstract class BaseTwitchWebSocketClient extends WebSocketAdapter {
 
             String messageType = metadata.get("message_type").asText();
             String messageId = metadata.get("message_id") != null ? metadata.get("message_id").asText() : "unknown";
-            log.debug("{} Twitch EventSub message: {} [{}]", clientType, messageType, messageId);
+            log.trace("{} Twitch EventSub message: {} [{}]", clientType, messageType, messageId);
 
             switch (messageType) {
                 case "session_welcome":
@@ -320,7 +320,7 @@ public abstract class BaseTwitchWebSocketClient extends WebSocketAdapter {
      * Get current session ID
      */
     public String getSessionId() {
-        log.debug("{} session ID requested - Current: {}", clientType, sessionId != null ? sessionId : "null");
+        log.trace("{} session ID requested - Current: {}", clientType, sessionId != null ? sessionId : "null");
         return sessionId;
     }
 
@@ -329,7 +329,7 @@ public abstract class BaseTwitchWebSocketClient extends WebSocketAdapter {
      */
     public boolean isConnected() {
         boolean connected = twitchWebSocket != null && twitchWebSocket.isOpen();
-        log.debug("{} connection status requested - Connected: {}", clientType, connected);
+        log.trace("{} connection status requested - Connected: {}", clientType, connected);
         return connected;
     }
 
@@ -337,7 +337,7 @@ public abstract class BaseTwitchWebSocketClient extends WebSocketAdapter {
      * Schedule a timeout check for session welcome with detailed logging
      */
     private void scheduleSessionWelcomeTimeout() {
-        log.debug("📅 {} scheduling session welcome timeout check - Timeout: {} ms", clientType, SESSION_WELCOME_TIMEOUT_MS);
+        log.trace("📅 {} scheduling session welcome timeout check - Timeout: {} ms", clientType, SESSION_WELCOME_TIMEOUT_MS);
 
         new Thread(() -> {
             try {
@@ -350,7 +350,7 @@ public abstract class BaseTwitchWebSocketClient extends WebSocketAdapter {
                     disconnect();
                     scheduleReconnect();
                 } else if (sessionId != null) {
-                    log.debug("✅ {} session welcome received in time - Session ID: {}", clientType, sessionId);
+                    log.trace("✅ {} session welcome received in time - Session ID: {}", clientType, sessionId);
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

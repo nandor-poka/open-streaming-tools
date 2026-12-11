@@ -21,7 +21,7 @@ public class TrackController {
     @GetMapping(value = "/api/getTracksForPlaylist/{playlistID}", produces = "application/json")
     public List<Track> getTracksByPlaylist(@PathVariable int playlistID){
         OSTConfiguration.settings.setPlaylistID(playlistID);
-        log.info("Getting tracks for playlist: " + playlistID);
+        log.fine("Getting tracks for playlist " + playlistID);
         return trackRepository.findAllByPlaylistID(playlistID);
     }
 }

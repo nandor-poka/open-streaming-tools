@@ -15,7 +15,7 @@ public class BeatInfoMessageHandler {
 
     @ServiceActivator(inputChannel = "toBeatInfo")
     public byte[] handleBeatInfoMessage(BeatInfoMessage message) {
-        log.debug("Received BeatInfoMessage: id={}, clock={}, deckCount={}",
+        log.trace("Received BeatInfoMessage: id={}, clock={}, deckCount={}",
                 message.getId(), message.getClock(), message.getDeckCount());
         return new byte[0];
     }

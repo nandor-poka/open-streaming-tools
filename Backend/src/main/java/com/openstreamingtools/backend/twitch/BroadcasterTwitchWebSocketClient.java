@@ -45,10 +45,9 @@ public class BroadcasterTwitchWebSocketClient extends BaseTwitchWebSocketClient 
             return;
         }
 
-        log.info("📋 {} SUBSCRIBING TO BROADCASTER EVENTS - Session ID: {}", clientType, sessionId);
+        log.debug("{} subscribing to broadcaster events", clientType);
 
         String broadcasterToken = OSTConfiguration.settings.getTwitchBroadcasterToken().getAccess_token();
-        log.info("🎯 Subscribing to channel events for broadcaster channel: {}", OSTConfiguration.settings.getTwitchUser().getLogin());
 
         String[] channelSubscriptions = {
                 "channel.channel_points_custom_reward_redemption.add",
@@ -72,16 +71,12 @@ public class BroadcasterTwitchWebSocketClient extends BaseTwitchWebSocketClient 
             // Log detailed payload for channel points subscription
             try {
                 String channelPayloadJson = Utils.objectMapper.writeValueAsString(subscribeMessage);
-                log.debug("📤 {} SUBSCRIPTION PAYLOAD - Length: {} bytes", subType.toUpperCase(), channelPayloadJson.length());
-                log.debug("📄 {} subscription payload: {}", subType, channelPayloadJson);
-                log.debug("   └─ Type: {}", subscribeMessage.getType());
-                log.debug("   └─ Transport: Session ID {}", transport.getSession_id());
-                log.debug("   └─ Condition: {}", channelCondition);
+                log.trace("{} subscription payload ({} bytes): {}", subType, channelPayloadJson.length(), channelPayloadJson);
             } catch (JsonProcessingException e) {
                 log.warn("⚠️ Could not serialize {} subscription payload for logging: {}", subType, e.getMessage());
             }
 
-            log.debug("📡 Creating subscription for: {}", subType);
+            log.trace("Creating Twitch subscription: {}", subType);
             response = Utils.restClient.post()
                     .uri(TWITCH_SUBSCRIBE)
                     .header("Authorization","Bearer " + broadcasterToken)
@@ -93,7 +88,7 @@ public class BroadcasterTwitchWebSocketClient extends BaseTwitchWebSocketClient 
                         log.error("❌ Failed to subscribe to {}: HTTP {} - {}", subType, resp.getStatusCode(), resp.getStatusText());
                     })
                     .body(String.class);
-            log.info("✅ {} subscription response: {}", subType, response);
+            log.debug("{} subscription response received", subType);
         }
 
         // Broadcast subscription status to frontend

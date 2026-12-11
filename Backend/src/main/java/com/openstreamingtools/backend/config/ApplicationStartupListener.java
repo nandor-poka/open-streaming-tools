@@ -80,7 +80,7 @@ public class ApplicationStartupListener implements
         OSTConfiguration.init();
 
         // Refresh tokens on startup before websocket connection
-        log.info("🔄 Refreshing Twitch tokens on application startup...");
+        log.info("Initializing Twitch connections");
 
         boolean botRefreshSuccess = true;
         boolean broadcasterRefreshSuccess = true;
@@ -88,46 +88,44 @@ public class ApplicationStartupListener implements
         if (OSTConfiguration.settings.getTwitchBotToken() != null) {
             botRefreshSuccess = TwitchUtils.refreshBotToken();
             if (botRefreshSuccess) {
-                log.info("✅ Bot token refreshed successfully on startup");
+                log.debug("Bot token refreshed successfully on startup");
             } else {
                 log.warn("❌ Bot token refresh failed on startup");
             }
         } else {
-            log.info("ℹ️ No bot token found, skipping bot token refresh");
+            log.debug("No bot token found, skipping bot token refresh");
             OSTConfiguration.settings.setBotTokenRefreshSuccess(true); // Not an error if no token exists
         }
 
         if (OSTConfiguration.settings.getTwitchBroadcasterToken() != null) {
             broadcasterRefreshSuccess = TwitchUtils.refreshBroadcasterToken();
             if (broadcasterRefreshSuccess) {
-                log.info("✅ Broadcaster token refreshed successfully on startup");
+                log.debug("Broadcaster token refreshed successfully on startup");
             } else {
                 log.warn("❌ Broadcaster token refresh failed on startup");
             }
         } else {
-            log.info("ℹ️ No broadcaster token found, skipping broadcaster token refresh");
+            log.debug("No broadcaster token found, skipping broadcaster token refresh");
             OSTConfiguration.settings.setBroadcasterTokenRefreshSuccess(true); // Not an error if no token exists
         }
 
         // Save the refresh status
         OSTConfiguration.saveSettings();
 
-        log.info("🔄 Token refresh complete - Bot: {}, Broadcaster: {}",
+        log.debug("Token refresh complete - Bot: {}, Broadcaster: {}",
                  botRefreshSuccess ? "SUCCESS" : "FAILED",
                  broadcasterRefreshSuccess ? "SUCCESS" : "FAILED");
 
         // Connect WebSocket clients after token refresh
-        log.info("🔌 Connecting WebSocket clients after token refresh...");
-
         if (botRefreshSuccess) {
-            log.info("🔌 Connecting bot WebSocket client");
+            log.debug("Connecting bot WebSocket client");
             botTwitchWebSocketClient.connect();
         } else {
             log.warn("⚠️ Skipping bot WebSocket connection - token refresh failed");
         }
 
         if (broadcasterRefreshSuccess) {
-            log.info("🔌 Connecting broadcaster WebSocket client");
+            log.debug("Connecting broadcaster WebSocket client");
             broadcasterTwitchWebSocketClient.connect();
         } else {
             log.warn("⚠️ Skipping broadcaster WebSocket connection - token refresh failed");

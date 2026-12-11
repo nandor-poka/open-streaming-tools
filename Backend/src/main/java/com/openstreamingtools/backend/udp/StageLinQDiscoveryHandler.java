@@ -47,7 +47,7 @@ public class StageLinQDiscoveryHandler {
             return;
         }*/
 
-        log.debug("Received StageLinQ discovery message. Payload type={}, headers={}",
+        log.trace("Received StageLinQ discovery message. Payload type={}, headers={}",
                 message.getPayload().getClass().getSimpleName(),
                 message.getHeaders());
 
@@ -58,11 +58,11 @@ public class StageLinQDiscoveryHandler {
         }
 
         Object senderIp = message.getHeaders().get(IpHeaders.IP_ADDRESS);
-        log.debug("Discovery message sender IP: {}", senderIp);
+        log.trace("Discovery message sender IP: {}", senderIp);
 
         try {
             if (senderIp != null && senderIp.toString().equals(InetAddress.getLocalHost().getHostAddress())) {
-                log.debug("Ignoring discovery message from local host ({}).", senderIp);
+                log.trace("Ignoring discovery message from local host ({}).", senderIp);
                 return;
             }
         } catch (UnknownHostException e) {
@@ -75,7 +75,7 @@ public class StageLinQDiscoveryHandler {
             return;
         }
         StageLinQDiscoveryMessage disMessage = StageLinQDiscoveryMessage.parse(messageBytes);
-        log.debug("Parsed StageLinQ discovery message. modelType={}, modelCode={}, deviceId={}, softwareVersion={}, senderIp={}",
+        log.trace("Parsed StageLinQ discovery message. modelType={}, modelCode={}, deviceId={}, softwareVersion={}, senderIp={}",
                 disMessage.getModelType(), disMessage.getModelCode(), disMessage.getDeviceID(), disMessage.getSoftwareVersion(), senderIp);
 
         // Retrun if we detect message from unknown model must change later
@@ -101,7 +101,7 @@ public class StageLinQDiscoveryHandler {
         unit.setDeviceID(disMessage.getDeviceID());
         unit.setVersion(disMessage.getSoftwareVersion());
         unit.setIpString((String) senderIp);
-        log.debug("Updated unit metadata for {}: deviceId={}, ip={}, version={}", unit.getClass().getSimpleName(), unit.getDeviceID(), unit.getIpString(), unit.getVersion());
+        log.trace("Updated unit metadata for {}: deviceId={}, ip={}, version={}", unit.getClass().getSimpleName(), unit.getDeviceID(), unit.getIpString(), unit.getVersion());
 
         if(!DirectoryService.hasUnit(unit.getDeviceID())){
             log.info("Adding new discovered unit to directory: deviceId={}, modelCode={}, ip={}", unit.getDeviceID(), disMessage.getModelCode(), unit.getIpString());
@@ -110,7 +110,7 @@ public class StageLinQDiscoveryHandler {
 
         if (DirectoryService.hasUnit(unit.getDeviceID() )
                 && !DirectoryService.getUnit(unit.getDeviceID()).acknowledged ){
-            log.info("Sending discovery message to frontend for unacknowledged unit {}.", unit.getDeviceID());
+            log.debug("Sending discovery message to frontend for unacknowledged unit {}.", unit.getDeviceID());
             MessageSender.sendMessage(objectMapper.writeValueAsString(disMessage));
         } else if (DirectoryService.hasUnit(unit.getDeviceID())) {
             log.debug("Skipping frontend message for acknowledged unit {}.", unit.getDeviceID());
@@ -119,11 +119,11 @@ public class StageLinQDiscoveryHandler {
         ServerDiscoveryMessage broadcastMessage = new ServerDiscoveryMessage();
         DatagramPacket packet = new DatagramPacket(broadcastMessage.getMessageAsBytes(), broadcastMessage.getMessageAsBytes().length);
         packet.setSocketAddress(new InetSocketAddress(BROADCAST_IP, STAGELINQ_BROADCAST_PORT));
-        log.info("Broadcasting server discovery response to {}:{} for deviceId={}", BROADCAST_IP, STAGELINQ_BROADCAST_PORT, unit.getDeviceID());
+        log.debug("Broadcasting server discovery response to {}:{} for deviceId={}", BROADCAST_IP, STAGELINQ_BROADCAST_PORT, unit.getDeviceID());
         try {
             broadcastSocket.setBroadcast(true);
             broadcastSocket.send(packet);
-            log.info("Server discovery broadcast succeeded for deviceId={}.", unit.getDeviceID());
+            log.debug("Server discovery broadcast succeeded for deviceId={}.", unit.getDeviceID());
         } catch (IOException e) {
             log.error("Failed to broadcast server discovery response to {}:{} for deviceId={}", BROADCAST_IP, STAGELINQ_BROADCAST_PORT, unit.getDeviceID(), e);
         }

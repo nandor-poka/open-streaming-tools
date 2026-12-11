@@ -49,20 +49,20 @@ public class StateMapMessageHandler {
                     }
                     DirectoryService.getUnit(sa.getDeviceId()).addService(
                             new StateMapService(ServiceType.STATEMAP, sa.getService(ServiceType.STATEMAP).getUnitPort()));
-                    log.info("Subscribed to services.");
+                    log.debug("Subscribed to state-map services");
                     return response;
 
                 }
             }
 
-            if (stateMapMessage.getData() instanceof StateData[] states) {
-                for (StateData stateData : states) {
-                    if (!stateData.isValid()) {
-                        log.warn("Received invalid state data. Ignoring.");
-                        return new byte[0];
-                    }
+            if (stateMapMessage.getData() instanceof StateData stateData) {
+                //for (StateData stateData : states) {
+                //    if (!stateData.isValid()) {
+                //        log.warn("Received invalid state data. Ignoring.");
+                //        return new byte[0];
+                //    }
                     checkStateData(stateData);
-                }
+              //  }
             }
         }
 

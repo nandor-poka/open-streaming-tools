@@ -28,12 +28,12 @@ public class MessageSender {
     }
 
     public static void sendMessage (String message){
-        log.debug("sending to frontend: {}", message);
+        log.trace("Sending to frontend: {}", message);
         instance.template.convertAndSend(OSTConfiguration.WEBSOCKET_DATA_PATH, message);
     }
 
     public static void sendMessage (Object message) throws JsonProcessingException {
-        log.debug("sending to frontend: {}",instance.objectMapper.writeValueAsString(message));
+        log.trace("Sending to frontend: {}",instance.objectMapper.writeValueAsString(message));
         instance.template.convertAndSend(OSTConfiguration.WEBSOCKET_DATA_PATH, instance.objectMapper.writeValueAsString(message));
     }
 

@@ -46,7 +46,7 @@ public class TwitchEventBroadcaster {
 
             String messageJson = objectMapper.writeValueAsString(message);
             template.convertAndSend(TWITCH_SESSION_TOPIC, messageJson);
-            log.info("📤 BROADCAST SESSION WELCOME - Topic: {}, Payload: {}", TWITCH_SESSION_TOPIC, messageJson);
+            log.debug("Broadcast Twitch session welcome");
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting session welcome: {}", e.getMessage(), e);
         }
@@ -57,7 +57,7 @@ public class TwitchEventBroadcaster {
      */
     public void broadcastTwitchEvent(String subscriptionType, JsonNode eventPayload) {
         try {
-            log.info("🎯 BROADCASTING TWITCH EVENT - Type: {}, Payload: {}", subscriptionType, eventPayload != null ? eventPayload.toString() : "null");
+            log.debug("Broadcasting Twitch event type={}", subscriptionType);
 
             switch (subscriptionType) {
                 case "channel.chat.message":
@@ -90,7 +90,7 @@ public class TwitchEventBroadcaster {
 
             String messageJson = objectMapper.writeValueAsString(message);
             template.convertAndSend(TWITCH_CHAT_TOPIC, messageJson);
-            log.info("💬 BROADCAST CHAT MESSAGE - Topic: {}, Payload: {}", TWITCH_CHAT_TOPIC, messageJson);
+            log.debug("Broadcast Twitch chat message");
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting chat message: {}", e.getMessage(), e);
         }
@@ -108,7 +108,7 @@ public class TwitchEventBroadcaster {
 
             String messageJson = objectMapper.writeValueAsString(message);
             template.convertAndSend(TWITCH_POINTS_TOPIC, messageJson);
-            log.info("🎁 BROADCAST POINTS REDEMPTION - Topic: {}, Payload: {}", TWITCH_POINTS_TOPIC, messageJson);
+            log.debug("Broadcast Twitch points redemption");
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting points redemption: {}", e.getMessage(), e);
         }
@@ -125,7 +125,7 @@ public class TwitchEventBroadcaster {
 
             String statusString = objectMapper.writeValueAsString(message);
             template.convertAndSend(TWITCH_STATUS_TOPIC, statusString);
-            log.info("🔗 BROADCAST CONNECTION STATUS - Topic: {}, Payload: {}", TWITCH_STATUS_TOPIC, statusString);
+            log.debug("Broadcast Twitch connection status");
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting connection status: {}", e.getMessage(), e);
         }
@@ -142,7 +142,7 @@ public class TwitchEventBroadcaster {
 
             String messageJson = objectMapper.writeValueAsString(message);
             template.convertAndSend(TWITCH_ERROR_TOPIC, messageJson);
-            log.info("🚨 BROADCAST ERROR - Topic: {}, Payload: {}", TWITCH_ERROR_TOPIC, messageJson);
+            log.debug("Broadcast Twitch error notification");
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting error message: {}", e.getMessage(), e);
         }
@@ -161,7 +161,7 @@ public class TwitchEventBroadcaster {
 
             String messageJson = objectMapper.writeValueAsString(message);
             template.convertAndSend(TWITCH_CHAT_COMMAND_TOPIC, messageJson);
-            log.info("⚡ BROADCAST CHAT COMMAND - Topic: {}, Payload: {}", TWITCH_CHAT_COMMAND_TOPIC, messageJson);
+            log.debug("Broadcast Twitch chat command: {}", commandType);
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting chat command: {}", e.getMessage(), e);
         }
@@ -179,7 +179,7 @@ public class TwitchEventBroadcaster {
 
             String messageJson = objectMapper.writeValueAsString(message);
             template.convertAndSend("/api/websocketData/twitch/subscription", messageJson);
-            log.info("📋 BROADCAST SUBSCRIPTION STATUS - Type: {}, Status: {}, Topic: /api/websocketData/twitch/subscription", subscriptionType, status);
+            log.debug("Broadcast Twitch subscription status: {}={}", subscriptionType, status);
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting subscription status: {}", e.getMessage(), e);
         }
@@ -197,7 +197,7 @@ public class TwitchEventBroadcaster {
 
             String messageJson = objectMapper.writeValueAsString(message);
             template.convertAndSend(TWITCH_BASE_TOPIC + "/follow", messageJson);
-            log.info("👥 BROADCAST FOLLOWER EVENT - Topic: {}/follow, Payload: {}", TWITCH_BASE_TOPIC, messageJson);
+            log.debug("Broadcast Twitch follower event");
         } catch (Exception e) {
             log.error("❌ ERROR broadcasting follower event: {}", e.getMessage(), e);
         }

@@ -69,7 +69,7 @@ public class TwitchSessionController {
         }
 
         // Connect bot WebSocket client after successful authentication
-        log.info("🔌 Connecting bot WebSocket client after authentication");
+        log.debug("Connecting bot WebSocket client after authentication");
         botTwitchWebSocketClient.connect();
 
         return "redirect:/";
@@ -95,7 +95,7 @@ public class TwitchSessionController {
         // Set up user information if not already configured
         if(OSTConfiguration.settings.getTwitchUser() == null){
             try {
-                log.info("Setting up broadcaster user information");
+                log.debug("Setting up broadcaster user information");
                 OSTConfiguration.settings.setTwitchUser(
                         TwitchUtils.getIdforUser(OSTConfiguration.settings.getChannelUserName())
                                 .getData()[0]);
@@ -108,7 +108,7 @@ public class TwitchSessionController {
         }
 
         // Connect broadcaster WebSocket client after successful authentication
-        log.info("🔌 Connecting broadcaster WebSocket client after authentication");
+        log.debug("Connecting broadcaster WebSocket client after authentication");
         broadcasterTwitchWebSocketClient.connect();
 
         return "redirect:/";
@@ -149,7 +149,7 @@ public class TwitchSessionController {
      */
     @GetMapping(value= "/api/twitchBotOAuthUrl")
     public String getTwitchBotOAuthUrl(){
-        log.info("📋 Generating Twitch Bot OAuth URL");
+        log.debug("Generating Twitch Bot OAuth URL");
         String oauthUrl = "https://id.twitch.tv/oauth2/authorize?" +
                 "client_id=" + OSTConfiguration.getTWITCH_CLIEND_ID() +
                 "&force_verify=true&response_type=code" +
@@ -167,7 +167,7 @@ public class TwitchSessionController {
      */
     @GetMapping(value= "/api/twitchBroadcasterOAuthUrl")
     public String getTwitchBroadcasterOAuthUrl(){
-        log.info("📋 Generating Twitch Broadcaster OAuth URL");
+        log.debug("Generating Twitch Broadcaster OAuth URL");
         String oauthUrl = "https://id.twitch.tv/oauth2/authorize?" +
                 "client_id=" + OSTConfiguration.getTWITCH_CLIEND_ID() +
                 "&force_verify=true&response_type=code" +

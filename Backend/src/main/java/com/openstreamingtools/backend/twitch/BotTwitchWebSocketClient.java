@@ -43,7 +43,7 @@ public class BotTwitchWebSocketClient extends BaseTwitchWebSocketClient {
             return;
         }
 
-        log.info("📋 {} SUBSCRIBING TO BOT EVENTS - Session ID: {}", clientType, sessionId);
+        log.debug("{} subscribing to bot events", clientType);
 
         try {
             // Subscribe to chat messages for bot's channel
@@ -57,8 +57,7 @@ public class BotTwitchWebSocketClient extends BaseTwitchWebSocketClient {
 
             // Log detailed payload for chat subscription
             String chatPayloadJson = Utils.objectMapper.writeValueAsString(chatSubscribeMessage);
-            log.debug("📤 {} CHAT SUBSCRIPTION PAYLOAD - Length: {} bytes", clientType, chatPayloadJson.length());
-            log.debug("📄 {} Chat subscription payload: {}", clientType, chatPayloadJson);
+            log.trace("{} chat subscription payload ({} bytes): {}", clientType, chatPayloadJson.length(), chatPayloadJson);
 
             String response = Utils.restClient.post()
                 .uri(TwitchUtils.TWITCH_SUBSCRIBE)
@@ -72,7 +71,7 @@ public class BotTwitchWebSocketClient extends BaseTwitchWebSocketClient {
                 })
                 .body(String.class);
 
-            log.info("✅ {} Chat message subscription response: {}", clientType, response);
+            log.debug("{} chat message subscription response received", clientType);
 
             // Broadcast subscription status to frontend
             if (eventBroadcaster != null) {

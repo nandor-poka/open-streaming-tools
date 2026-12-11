@@ -37,8 +37,8 @@ public class TwitchChatMessageHandler {
             String chatterLogin = eventPayload.get("chatter_user_login") != null ?
                 eventPayload.get("chatter_user_login").asText() : "unknown";
 
-            log.info("💬 PROCESSING CHAT MESSAGE - User: {}, Message: '{}', Full Payload: {}",
-                chatterLogin, messageText, eventPayload.toString());
+            log.trace("Processing Twitch chat message from {}: '{}'",
+                chatterLogin, messageText);
 
             // Process chat commands
             processChatCommands(messageText, eventPayload);
@@ -60,21 +60,21 @@ public class TwitchChatMessageHandler {
      */
     private void processChatCommands(String messageText, JsonNode eventPayload) {
         try {
-            log.debug("🔍 CHECKING FOR COMMANDS - Message: '{}'", messageText);
+            log.trace("Checking chat message for commands");
 
             // Handle !recommend command
             if (messageText.trim().equalsIgnoreCase("!recommend")) {
-                log.info("🎵 RECOMMEND COMMAND DETECTED - Processing !recommend");
+                log.debug("Processing !recommend command");
                 handleRecommendCommand(eventPayload);
             }
             // Handle !shoutout command
             else if (messageText.trim().startsWith("!shoutout ") || messageText.trim().startsWith("!so ")) {
-                log.info("📣 SHOUTOUT COMMAND DETECTED - Processing shoutout: {}", messageText);
+                log.debug("Processing shoutout command");
                 handleShoutoutCommand(messageText);
             }
             // Add more commands here as needed
             else {
-                log.debug("ℹ️ NO COMMAND DETECTED - Regular chat message");
+                log.trace("Regular chat message; no command detected");
             }
 
         } catch (Exception e) {
@@ -88,11 +88,11 @@ public class TwitchChatMessageHandler {
      */
     private void handleRecommendCommand(JsonNode eventPayload) {
         try {
-            log.info("🎵 EXECUTING RECOMMEND COMMAND - Broadcasting to frontend for song recommendation");
+            log.debug("Broadcasting recommend command to frontend");
             // This will be handled by frontend listening to a dedicated topic
             // Backend just broadcasts the command request
             eventBroadcaster.broadcastChatCommand("recommend", eventPayload);
-            log.info("✅ RECOMMEND COMMAND PROCESSED - Broadcasted to frontend");
+            log.debug("Recommend command broadcasted");
         } catch (Exception e) {
             log.error("❌ ERROR handling recommend command: {}", e.getMessage(), e);
         }
@@ -115,9 +115,9 @@ public class TwitchChatMessageHandler {
                 targetUser = targetUser.substring(1);
             }
 
-            log.info("📣 EXECUTING SHOUTOUT COMMAND - Target: {}, Sending to Twitch chat", targetUser);
+            log.debug("Sending shoutout command for {}", targetUser);
             TwitchUtils.sendToChat("/shoutout " + targetUser, UserType.BROADCASTER);
-            log.info("✅ SHOUTOUT COMMAND PROCESSED - Sent to Twitch chat for user: {}", targetUser);
+            log.debug("Shoutout command sent for {}", targetUser);
 
         } catch (Exception e) {
             log.error("❌ ERROR handling shoutout command: {}", e.getMessage(), e);

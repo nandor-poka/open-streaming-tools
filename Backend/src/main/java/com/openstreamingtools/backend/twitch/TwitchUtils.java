@@ -94,7 +94,7 @@ public class TwitchUtils {
                         })
                 .body(OauthToken.class);
 
-        log.info("✅ POST {} successful - Auth token retrieved for {}", TWITCH_API_GET_TOKEN_URL, userType);
+        log.info("Twitch authentication completed for {}", userType);
         switch (userType){
             case BOT:
                 OSTConfiguration.settings.setTwitchBotToken(response);
@@ -140,7 +140,7 @@ public class TwitchUtils {
                     })
                     .body(OauthToken.class);
 
-            log.info("✅ POST {} bot refresh successful - Token refreshed", TWITCH_API_GET_TOKEN_URL);
+            log.debug("Bot token refreshed successfully");
             OSTConfiguration.settings.setTwitchBotToken(response);
             OSTConfiguration.settings.setBotTokenRefreshSuccess(true);
             OSTConfiguration.saveSettings();
@@ -175,7 +175,7 @@ public class TwitchUtils {
             params.add("refresh_token", URLEncoder.encode(OSTConfiguration.settings.getTwitchBroadcasterToken().getRefresh_token(), StandardCharsets.UTF_8));
             params.add("redirect_uri", "http://localhost:8080/api/twitchBroadcaster");
 
-            log.info("🔄 POST {} - Refreshing broadcaster auth token", TWITCH_API_GET_TOKEN_URL);
+            log.debug("Refreshing broadcaster auth token");
 
             OauthToken response = Utils.restClient.post()
                     .uri(TWITCH_API_GET_TOKEN_URL)
@@ -188,7 +188,7 @@ public class TwitchUtils {
                     })
                     .body(OauthToken.class);
 
-            log.info("✅ POST {} broadcaster refresh successful - Token refreshed", TWITCH_API_GET_TOKEN_URL);
+            log.debug("Broadcaster token refreshed successfully");
             OSTConfiguration.settings.setTwitchBroadcasterToken(response);
             OSTConfiguration.settings.setBroadcasterTokenRefreshSuccess(true);
             OSTConfiguration.saveSettings();
@@ -219,7 +219,7 @@ public class TwitchUtils {
                                 log.error(resp.getStatusText());
                             })
                     .toBodilessEntity();
-            log.debug(response.toString());
+            log.trace("Twitch token validation response: {}", response);
             if (response.getStatusCode().is2xxSuccessful()){
                 return true;
             }
@@ -343,7 +343,7 @@ public class TwitchUtils {
                             log.error(resp.getStatusText());
                         })
                 .body(String.class);
-        log.debug(response);
+        log.trace("Twitch user lookup response: {}", response);
 
         return Utils.objectMapper.readValue(response , TwitchUsers.class ) ;
     }
@@ -406,7 +406,7 @@ public class TwitchUtils {
                             log.error(resp.getStatusText());
                         })
                 .body(String.class);
-        log.debug(response);
+        log.trace("Twitch subscriptions response: {}", response);
         return response;
     }
 }

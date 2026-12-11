@@ -44,24 +44,18 @@ public class ChatMessageController {
      */
     @PostMapping(value = "/api/chat/send", consumes = MediaType.APPLICATION_JSON_VALUE)
     public void sendChatMessage(@RequestBody String jsonString) throws JsonProcessingException {
-        log.info("💬 Chat message received via HTTP API");
-        log.info("📨 Payload: {}", jsonString);
-
         MessageFromFrontend message = objectMapper.readValue(jsonString, MessageFromFrontend.class);
         String messageText = message.getMessage();
-
-        log.info("📝 Extracted message: '{}'", messageText);
 
         if (messageText == null || messageText.trim().isEmpty()) {
             log.warn("⚠️ Empty message received, ignoring");
             return;
         }
 
-        log.info("✅ Message validation passed, message length: {}", messageText.length());
-        log.debug("📤 Calling TwitchUtils.sendToChat()");
+        log.debug("Sending chat message through Twitch API (length={})", messageText.length());
 
         TwitchUtils.sendToChat(messageText, UserType.BROADCASTER);
 
-        log.info("✅ Chat message sent successfully to Twitch");
+        log.debug("Chat message sent successfully to Twitch");
     }
 }

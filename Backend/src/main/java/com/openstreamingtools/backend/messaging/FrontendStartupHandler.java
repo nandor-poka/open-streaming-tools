@@ -27,7 +27,7 @@ public class FrontendStartupHandler {
     @MessageMapping("/startup")
     @SendTo(OSTConfiguration.WEBSOCKET_DATA_PATH)
     public void frontendStartup(Message<String> message){
-        log.debug("Frontend startup message received: {}",message.getPayload());
+        log.info("Frontend connected and initialized");
         DirectoryService.clearUnits();
         OSTConfiguration.setFrontEndRunning(true);
     }

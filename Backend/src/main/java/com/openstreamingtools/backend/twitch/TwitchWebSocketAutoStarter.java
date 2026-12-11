@@ -26,18 +26,18 @@ public class TwitchWebSocketAutoStarter implements ApplicationListener<Applicati
 
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
-        log.info("🚀 Server startup complete - Twitch WebSocket auto-starter (redundant with ApplicationStartupListener)");
+        log.debug("Twitch WebSocket auto-starter invoked");
 
         try {
             // Small delay to ensure all beans are fully initialized
             Thread.sleep(2000);
 
-            log.info("🔌 TwitchWebSocketAutoStarter: Checking WebSocket connections...");
+            log.debug("Checking Twitch WebSocket connections");
 
             // Note: WebSocket connections are now handled by ApplicationStartupListener
             // This class is kept for backward compatibility but connections happen earlier in the startup process
 
-            log.info("✅ Twitch WebSocket auto-starter completed (connections handled by ApplicationStartupListener)");
+            log.debug("Twitch WebSocket auto-starter completed");
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

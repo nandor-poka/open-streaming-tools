@@ -68,32 +68,45 @@ public class StateMapMessageSerializer  implements Serializer<byte[]>, Deseriali
                             deviceId, new String(serviceName, StandardCharsets.UTF_16BE), port);
                     StateMapMessage<ServiceAnnouncement> stateMapMessage = new StateMapMessage<>();
                     stateMapMessage.setData(sa);
-                    log.info("Deserialized service announcement: {}", stateMapMessage);
+                    log.debug("Deserialized state-map service announcement for device {}", deviceId);
                     return stateMapMessage;
                 }
             }
-
+            log.trace("Deserializing state-map message");
             Vector<StateData> states = new Vector<>();
             int stateMapMessagelength = Utils.convertBytesToInt(header);
             byte[] messageBytes = bis.readNBytes(stateMapMessagelength);
-            states.add(StateData.parseStateData(messageBytes));
+            StateData stateData = StateData.parseStateData(messageBytes);
+            log.trace("State-map entry 1: declaredBytes={}, receivedBytes={}, valid={}, state={}, deck={}",
+                    stateMapMessagelength, messageBytes.length, stateData.isValid(),
+                    stateData.getState(), stateData.getDeckNum());
+            //states.add(stateData);
+            stateData.process();
             boolean endOfMessages = false;
 
             while (!endOfMessages){
-                if (bis.read(header) < 4){
+                int headerBytesRead = bis.read(header);
+                if (headerBytesRead < 4){
                     break;
                 }
                 stateMapMessagelength = Utils.convertBytesToInt(header);
                 if(stateMapMessagelength > 0){
                     messageBytes = bis.readNBytes(stateMapMessagelength);
-                    states.add(StateData.parseStateData(messageBytes));
+                    stateData = StateData.parseStateData(messageBytes);
+                    stateData.process();
+                    if (messageBytes.length < stateMapMessagelength) {
+                        log.trace("State-map entry payload was truncated");
+                        break;
+                    }
                 }else{
+                    log.trace("State-map header was zero, indicating end of messages");
                     endOfMessages = true;
                 }
+                log.trace("End of statemap message reached");
             }
 
-            StateMapMessage<StateData[]> stateMapMessage = new StateMapMessage<>();
-            stateMapMessage.setData(states.toArray(new StateData[0]));
+            StateMapMessage<StateData> stateMapMessage = new StateMapMessage<>();
+            stateMapMessage.setData(stateData);
             log.debug("Deserialized {} state-map entries", states.size());
             return stateMapMessage;
         } catch (Exception e) {

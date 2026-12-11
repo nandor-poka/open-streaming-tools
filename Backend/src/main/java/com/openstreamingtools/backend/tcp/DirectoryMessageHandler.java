@@ -18,7 +18,7 @@ public class DirectoryMessageHandler {
     @ServiceActivator(inputChannel = "toDirectory")
     public byte[] handleTCPMessage(Message<DirectoryMessage> message) {
         DirectoryMessage directoryMessage = message.getPayload();
-        log.debug("TCP Message Received:" + directoryMessage);
+        log.trace("TCP Message Received: {}", directoryMessage);
         if (DirectoryService.hasUnit(directoryMessage.getDeviceId())) {
             switch (directoryMessage.getMessageId()) {
                 case DirectoryService.SERVICE_REQUEST:
